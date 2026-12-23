@@ -1,0 +1,35 @@
+name: Nightly Encrypted Supabase Backup to Backblaze B2
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client & AWS CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client awscli openssl
+      - name: Dump, Encrypt (AES-256-CBC + PBKDF2), and Upload to Backblaze B2
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.B2_REGION || 'us-west-004' }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+        run: |
+          STAMP=$(date -u +"%Y-%m-%dT%H-%M-%SZ")
+          RAW_FILE="/tmp/db-${STAMP}.dump"
+          ENC_FILE="/tmp/db-${STAMP}.dump.enc"
+
+          pg_dump --format=custom --no-owner --no-acl "${DIRECT_DATABASE_URL}" -f "${RAW_FILE}"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "${RAW_FILE}" -out "${ENC_FILE}" -pass env:BACKUP_PASSPHRASE
+          rm -f "${RAW_FILE}"
+
+          aws s3 cp "${ENC_FILE}" "s3://${B2_BUCKET_NAME}/backups/db-${STAMP}.dump.enc" --endpoint-url "${B2_ENDPOINT}"
+          rm -f "${ENC_FILE}"

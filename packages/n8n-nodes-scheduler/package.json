@@ -1,0 +1,31 @@
+{
+  "name": "n8n-nodes-scheduler",
+  "version": "0.1.0",
+  "description": "Official n8n community node for PulseQueue Content Scheduler REST API v1 and HMAC webhooks",
+  "keywords": [
+    "n8n-community-node-package",
+    "social-media",
+    "scheduler",
+    "pulsequeue"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/PulseQueueApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PulseQueue/PulseQueue.node.js",
+      "dist/nodes/PulseQueue/PulseQueueTrigger.node.js"
+    ]
+  }
+}
