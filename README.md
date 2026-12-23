@@ -1,4 +1,4 @@
-# PulseQueue — Serverless \$0 Content Scheduler (No Credit Card Edition)
+# PulseQueue---Content-Schedular# PulseQueue — Serverless \$0 Content Scheduler (No Credit Card Edition)
 
 Full-stack social media scheduling, ideation, approval, inbox, analytics, and n8n automation web app running at **\$0/month with zero credit cards required**:
 
